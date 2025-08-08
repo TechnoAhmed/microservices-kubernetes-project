@@ -1,0 +1,45 @@
+                       ┌──────────────────────────┐
+                       │        Browser           │
+                       │ (http://microservices.local)
+                       └───────────▲──────────────┘
+                                   │
+                             Ingress Controller
+                                   │
+                   ┌───────────────┴───────────────┐
+                   │                               │
+           frontend-service                  api-service #http://microproservices.local:30080/users ,/products
+       (ClusterIP :8080)               (NodePort 3000:30080)
+                   │                               │
+                   │                               ▼
+          frontend-pod (React)           ┌───────────────────┐
+                                          │  Node.js API      │
+                                          │ /users /products  │
+                                          └───────▲───────────┘
+                                                  │
+                           ┌──────────────────────┴─────────────────────┐
+                           │                                            │
+                   users-service                                 products-service
+              (ClusterIP :8080)                              (ClusterIP :8080)
+                           │                                            │
+                           ▼                                            ▼
+                  users-deployment-pod                      products-deployment-pod
+                           │                                            │
+                           └─────────────┬──────────────────────────────┘
+                                         │
+                                 postgres-service
+                               (ClusterIP :5432)
+                                         │
+                                         ▼
+                              postgres-deployment-pod
+
+
+## Explanation:
+Ingress Controller: Acts as the single entry point. Routes traffic for microservices.local to the frontend-service.
+
+Frontend Service: Serves the React frontend. It makes API calls to api-service.
+
+API Service: A Node.js backend that handles /users and /products endpoints. It queries the Postgres DB.
+
+Users & Products Services: Optional layer if you break down into separate microservices, each talking to Postgres.
+
+Postgres Service: Internal DB service, only accessible from within the cluster.
